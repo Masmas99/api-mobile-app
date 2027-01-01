@@ -25,6 +25,31 @@
             "key": "token",
             "value": "",
             "type": "string"
+        },
+        {
+            "key": "user_id",
+            "value": "1",
+            "type": "string"
+        },
+        {
+            "key": "ad_id",
+            "value": "1",
+            "type": "string"
+        },
+        {
+            "key": "reset_email",
+            "value": "test@example.com",
+            "type": "string"
+        },
+        {
+            "key": "otp",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "reset_token",
+            "value": "",
+            "type": "string"
         }
     ],
     "item": [
@@ -101,6 +126,138 @@
             "description": "Endpoint autentikasi dan data user.",
             "item": [
                 {
+                    "name": "Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const body = pm.response.json();",
+                                    "if (body.data && body.data.token) {",
+                                    "    pm.collectionVariables.set('token', body.data.token);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "login"
+                            ]
+                        },
+                        "description": "Login dengan email dan password untuk mendapatkan Bearer token Sanctum. Token otomatis disimpan ke variable `token` oleh script test di tab Tests.\n\nResponse menyertakan `role` (`superadmin` | `user`) dan daftar `permissions` milik role tersebut.\n\nRate limit: 5 percobaan per menit per email+IP.\n\nResponse 200:\n{\n  \"message\": \"Login berhasil.\",\n  \"data\": {\n    \"user\": {\n      \"id\": 1,\n      \"name\": \"Test User\",\n      \"email\": \"test@example.com\",\n      \"role\": \"superadmin\",\n      \"permissions\": [\"users.view\", \"users.create\", \"users.update\", \"users.delete\", \"ads.view\", \"ads.create\", \"ads.update\", \"ads.delete\", \"roles.view\", \"permissions.view\"]\n    },\n    \"token\": \"1|plainTextTokenExample\",\n    \"token_type\": \"Bearer\"\n  }\n}\n\nResponse 401: {\"message\": \"Email atau password salah.\"}\nResponse 422: validation error\nResponse 429: terlalu banyak percobaan"
+                    },
+                    "response": [
+                        {
+                            "name": "200 - Login berhasil",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json",
+                                        "type": "text"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/api/login",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "login"
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"message\": \"Login berhasil.\",\n  \"data\": {\n    \"user\": {\n      \"id\": 1,\n      \"name\": \"Test User\",\n      \"email\": \"test@example.com\",\n      \"role\": \"superadmin\",\n      \"permissions\": [\"users.view\", \"users.create\", \"users.update\", \"users.delete\", \"ads.view\", \"ads.create\", \"ads.update\", \"ads.delete\", \"roles.view\", \"permissions.view\"]\n    },\n    \"token\": \"1|plainTextTokenExample\",\n    \"token_type\": \"Bearer\"\n  }\n}"
+                        },
+                        {
+                            "name": "401 - Kredensial salah",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json",
+                                        "type": "text"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/login",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "login"
+                                    ]
+                                }
+                            },
+                            "status": "Unauthorized",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"message\": \"Email atau password salah.\"\n}"
+                        }
+                    ]
+                },
+                {
                     "name": "Get Authenticated User",
                     "request": {
                         "auth": {
@@ -131,7 +288,7 @@
                                 "user"
                             ]
                         },
-                        "description": "Mengambil data user yang sedang login berdasarkan Bearer token Sanctum.\n\nResponse 200:\n{\n  \"id\": 1,\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"email_verified_at\": null,\n  \"created_at\": \"2027-01-01T00:00:00.000000Z\",\n  \"updated_at\": \"2027-01-01T00:00:00.000000Z\"\n}\n\nResponse 401: Unauthenticated"
+                        "description": "Mengambil data user yang sedang login berdasarkan Bearer token Sanctum.\n\nResponse 200:\n{\n  \"id\": 1,\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"role\": \"user\",\n  \"email_verified_at\": null,\n  \"created_at\": \"2027-01-01T00:00:00.000000Z\",\n  \"updated_at\": \"2027-01-01T00:00:00.000000Z\"\n}\n\nRole: `superadmin` atau `user`.\n\nResponse 401: Unauthenticated"
                     },
                     "response": [
                         {
@@ -201,6 +358,675 @@
                             "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
                         }
                     ]
+                }
+            ]
+        },
+        {
+            "name": "Users",
+            "description": "CRUD users. Semua endpoint membutuhkan Bearer token (auth:sanctum) dan permission sesuai aksi: `users.view` (list/detail), `users.create`, `users.update`, `users.delete`. Role `superadmin` punya semua permission; role `user` tidak punya (403). Dua role tersedia: `superadmin` dan `user`.",
+            "item": [
+                {
+                    "name": "List Users",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/users?page=1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "users"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                }
+                            ]
+                        },
+                        "description": "Menampilkan daftar user (paginated, 15 per halaman). Hanya superadmin.\n\nResponse 200:\n{\n  \"data\": [ { \"id\": 1, \"name\": \"Test User\", \"email\": \"test@example.com\", \"role\": \"superadmin\" } ],\n  \"links\": { \"first\": \"...\", \"last\": \"...\", \"prev\": null, \"next\": null },\n  \"meta\": { \"current_page\": 1, \"per_page\": 15, \"total\": 10, \"last_page\": 1 }\n}"
+                    }
+                },
+                {
+                    "name": "Create User",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const body = pm.response.json();",
+                                    "if (body.data && body.data.id) {",
+                                    "    pm.collectionVariables.set('user_id', body.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"role\": \"user\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/users",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "users"
+                            ]
+                        },
+                        "description": "Membuat user baru (hanya superadmin). ID hasil create otomatis disimpan ke variable `user_id`. Field `role` opsional: `superadmin` atau `user` (default `user`).\n\nResponse 201:\n{\n  \"data\": { \"id\": 11, \"name\": \"John Doe\", \"email\": \"john@example.com\", \"role\": \"user\" }\n}\n\nResponse 403: hanya superadmin\nResponse 422: validation error (email unik, role valid, password min 8 + confirmed)."
+                    }
+                },
+                {
+                    "name": "Get User",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/users/{{user_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "users",
+                                "{{user_id}}"
+                            ]
+                        },
+                        "description": "Menampilkan detail user berdasarkan ID (hanya superadmin).\n\nResponse 200: { \"data\": { \"id\": 1, \"name\": \"...\", \"email\": \"...\", \"role\": \"user\" } }\nResponse 403: hanya superadmin\nResponse 404: user tidak ditemukan"
+                    }
+                },
+                {
+                    "name": "Update User",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"John Updated\",\n  \"email\": \"john@example.com\",\n  \"role\": \"user\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/users/{{user_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "users",
+                                "{{user_id}}"
+                            ]
+                        },
+                        "description": "Update data user (hanya superadmin). Field bersifat opsional (sometimes). `role` bisa diubah ke `superadmin` atau `user`. Untuk ganti password, kirim `password` + `password_confirmation` (min 8).\n\nResponse 200: { \"data\": { ...user terbaru } }\nResponse 403: hanya superadmin\nResponse 422: validation error"
+                    }
+                },
+                {
+                    "name": "Delete User",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/users/{{user_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "users",
+                                "{{user_id}}"
+                            ]
+                        },
+                        "description": "Menghapus user berdasarkan ID (hanya superadmin).\n\nResponse 204: No Content\nResponse 403: hanya superadmin\nResponse 422: tidak dapat menghapus akun sendiri\nResponse 404: user tidak ditemukan"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Ads",
+            "description": "Kelola iklan/banner carousel beranda mobile app. Endpoint admin butuh Bearer token dan permission ads.view/ads.create/ads.update/ads.delete (hanya superadmin). `GET /api/ads/active` publik untuk mobile app (hanya iklan aktif, urut id). Gambar di-upload sebagai file (multipart/form-data), bukan URL. Tidak ada jadwal tayang (mulai/berakhir) maupun urutan.",
+            "item": [
+                {
+                    "name": "List Active Ads",
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/ads/active",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ads",
+                                "active"
+                            ]
+                        },
+                        "description": "Endpoint publik untuk mobile app. Mengembalikan iklan aktif saja (is_active=true), urut id. Field `image` berisi URL lengkap gambar (mengikuti host request), siap dipakai sebagai source Image di mobile app. Field `date` sudah diformat seperti carousel (contoh: \"Hari ini\" atau \"31 Des 2027\").\n\nResponse 200:\n{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"category\": \"Pengumuman\",\n      \"title\": \"Pembaruan Sistem Aplikasi Versi Terbaru\",\n      \"summary\": \"Nikmati performa lebih cepat...\",\n      \"image\": \"http://192.168.1.8:8000/storage/ads/seed-1.png\",\n      \"link\": null,\n      \"is_active\": true,\n      \"date\": \"Hari ini\",\n      \"created_at\": \"2027-01-01T00:00:00.000000Z\",\n      \"updated_at\": \"2027-01-01T00:00:00.000000Z\"\n    }\n  ]\n}"
+                    }
+                },
+                {
+                    "name": "List Ads",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const body = pm.response.json();",
+                                    "if (body.data && body.data.length > 0) {",
+                                    "    pm.collectionVariables.set('ad_id', body.data[0].id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/ads",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ads"
+                            ]
+                        },
+                        "description": "Daftar semua iklan (termasuk nonaktif), paginated 15 per halaman. Query opsional: `search` (cari di title/category/summary), `is_active` (1/0), `page`. Butuh permission `ads.view`.\n\nResponse 200: { data: [...], links: {...}, meta: {...} }\nResponse 401: Unauthenticated\nResponse 403: permission tidak dimiliki"
+                    }
+                },
+                {
+                    "name": "Create Ad",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const body = pm.response.json();",
+                                    "if (body.data && body.data.id) {",
+                                    "    pm.collectionVariables.set('ad_id', body.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "category",
+                                    "value": "Promo",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "title",
+                                    "value": "Diskon Spesial Akhir Tahun",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "summary",
+                                    "value": "Nikmati diskon hingga 50% untuk semua layanan.",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "image",
+                                    "type": "file",
+                                    "src": ""
+                                },
+                                {
+                                    "key": "link",
+                                    "value": "https://example.com/promo",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "is_active",
+                                    "value": "true",
+                                    "type": "text"
+                                }
+                            ]
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/ads",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ads"
+                            ]
+                        },
+                        "description": "Membuat iklan baru dengan upload gambar (multipart/form-data). Pilih file pada field `image` di tab Body > form-data. Butuh permission `ads.create`. ID hasil create otomatis disimpan ke variable `ad_id`.\n\nField wajib: category, title, summary, image (file jpg/jpeg/png/webp, maks 2 MB). Opsional: link (URL), is_active (default true).\n\nResponse 201: { \"data\": { ...iklan } }\nResponse 403: permission tidak dimiliki\nResponse 422: validation error"
+                    }
+                },
+                {
+                    "name": "Get Ad",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/ads/{{ad_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ads",
+                                "{{ad_id}}"
+                            ]
+                        },
+                        "description": "Detail iklan berdasarkan ID. Butuh permission `ads.view`.\n\nResponse 200: { \"data\": { ...iklan } }\nResponse 403: permission tidak dimiliki\nResponse 404: iklan tidak ditemukan"
+                    }
+                },
+                {
+                    "name": "Update Ad",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "_method",
+                                    "value": "PATCH",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "category",
+                                    "value": "Promo",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "title",
+                                    "value": "Diskon Spesial Akhir Tahun (Update)",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "summary",
+                                    "value": "Nikmati diskon hingga 50% untuk semua layanan.",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "image",
+                                    "type": "file",
+                                    "src": ""
+                                },
+                                {
+                                    "key": "link",
+                                    "value": "https://example.com/promo",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "is_active",
+                                    "value": "true",
+                                    "type": "text"
+                                }
+                            ]
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/ads/{{ad_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ads",
+                                "{{ad_id}}"
+                            ]
+                        },
+                        "description": "Update iklan (semua field opsional). Untuk upload gambar baru lewat multipart/form-data, gunakan method POST dengan field `_method=PATCH` (atau `PUT`); file `image` boleh dikosongkan jika tidak mengganti gambar. Untuk update JSON tanpa ganti gambar, method PUT/PATCH biasa juga didukung. Gambar lama otomatis dihapus saat diganti. Butuh permission `ads.update`.\n\nResponse 200: { \"data\": { ...iklan terbaru } }\nResponse 403: permission tidak dimiliki\nResponse 404: iklan tidak ditemukan\nResponse 422: validation error"
+                    }
+                },
+                {
+                    "name": "Delete Ad",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/ads/{{ad_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ads",
+                                "{{ad_id}}"
+                            ]
+                        },
+                        "description": "Hapus iklan berdasarkan ID (file gambar ikut dihapus). Butuh permission `ads.delete`.\n\nResponse 204: No Content\nResponse 403: permission tidak dimiliki\nResponse 404: iklan tidak ditemukan"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Password Reset",
+            "description": "Lupa password via OTP 6 digit yang dikirim ke email (Gmail SMTP). OTP berlaku 60 detik, salah 3x akan menghapus OTP dan mengembalikan action `redirect_login`.",
+            "item": [
+                {
+                    "name": "Forgot Password",
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{reset_email}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/forgot-password",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "forgot-password"
+                            ]
+                        },
+                        "description": "Kirim OTP 6 digit ke email terdaftar. Response selalu generik agar email tidak bisa dienumerasi.\n\nRate limit: 3/menit per email+IP, 10/menit per IP, cooldown kirim ulang 60 detik.\n\nResponse 200:\n{\n  \"message\": \"Jika email terdaftar, OTP telah dikirim ke email.\"\n}\n\nResponse 429 (cooldown):\n{\n  \"message\": \"OTP sebelumnya masih berlaku. Tunggu 60 detik sebelum meminta OTP baru.\",\n  \"retry_after\": 42\n}"
+                    }
+                },
+                {
+                    "name": "Verify OTP",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const body = pm.response.json();",
+                                    "if (body.data && body.data.reset_token) {",
+                                    "    pm.collectionVariables.set('reset_token', body.data.reset_token);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{reset_email}}\",\n  \"otp\": \"{{otp}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/verify-otp",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "verify-otp"
+                            ]
+                        },
+                        "description": "Verifikasi OTP 6 digit (berlaku 60 detik). Jika benar, `reset_token` otomatis disimpan ke variable `reset_token` (berlaku 5 menit).\n\nResponse 200:\n{\n  \"message\": \"OTP berhasil diverifikasi.\",\n  \"data\": {\n    \"reset_token\": \"a1b2c3...\",\n    \"expires_in\": 300\n  }\n}\n\nResponse 422 (OTP salah): { \"message\": \"OTP salah. Sisa percobaan: 2.\", \"remaining_attempts\": 2 }\nResponse 422 (3x salah): { \"message\": \"OTP salah 3 kali. Silakan login kembali.\", \"action\": \"redirect_login\" }\nResponse 422 (expired): { \"message\": \"OTP sudah kedaluwarsa atau tidak ditemukan. Silakan minta OTP baru.\" }"
+                    }
+                },
+                {
+                    "name": "Reset Password",
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"{{reset_email}}\",\n  \"reset_token\": \"{{reset_token}}\",\n  \"password\": \"newpassword123\",\n  \"password_confirmation\": \"newpassword123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/reset-password",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "reset-password"
+                            ]
+                        },
+                        "description": "Ganti password menggunakan `reset_token` hasil verifikasi OTP. Password min 8 karakter + confirmation. Semua token Sanctum user akan dicabut.\n\nResponse 200:\n{\n  \"message\": \"Password berhasil diubah. Silakan login kembali.\",\n  \"action\": \"redirect_login\"\n}\n\nResponse 422 (token salah/expired): { \"message\": \"Token reset tidak valid...\", \"action\": \"redirect_login\" }"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "RBAC",
+            "description": "Role dan permission bersifat statis di config/rbac.php. Butuh Bearer token. Endpoint role/permission butuh permission `roles.view` / `permissions.view` (dimiliki superadmin).",
+            "item": [
+                {
+                    "name": "List Roles",
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{token}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/roles",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "roles"
+                            ]
+                        },
+                        "description": "Menampilkan semua role beserta permission-nya (permission `*` di-resolve menjadi daftar lengkap). Butuh permission `roles.view`.\n\nResponse 200:\n{\n  \"data\": [\n    {\n      \"name\": \"superadmin\",\n      \"label\": \"Superadmin\",\n      \"description\": \"Akses penuh ke semua fitur.\",\n      \"permissions\": [\"users.view\", \"users.create\", \"users.update\", \"users.delete\", \"ads.view\", \"ads.create\", \"ads.update\", \"ads.delete\", \"roles.view\", \"permissions.view\"]\n    },\n    {\n      \"name\": \"user\",\n      \"label\": \"User\",\n      \"description\": \"Hanya dapat mengakses profil sendiri.\",\n      \"permissions\": []\n    }\n  ]\n}\n\nResponse 401: Unauthenticated\nResponse 403: permission tidak dimiliki"
+                    }
+                },
+                {
+                    "name": "Get Role",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/roles/superadmin",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "roles",
+                                "superadmin"
+                            ]
+                        },
+                        "description": "Menampilkan detail satu role berdasarkan nama (`superadmin` atau `user`). Butuh permission `roles.view`.\n\nResponse 200: { \"data\": { \"name\": \"user\", \"label\": \"User\", \"description\": \"...\", \"permissions\": [] } }\nResponse 403: permission tidak dimiliki\nResponse 404: { \"message\": \"Role tidak ditemukan.\" }"
+                    }
+                },
+                {
+                    "name": "List Permissions",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/permissions",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "permissions"
+                            ]
+                        },
+                        "description": "Menampilkan semua permission yang terdaftar di config/rbac.php. Butuh permission `permissions.view`.\n\nResponse 200:\n{\n  \"data\": [\n    { \"name\": \"users.view\", \"description\": \"Lihat daftar dan detail user\" },\n    { \"name\": \"users.create\", \"description\": \"Membuat user baru\" },\n    { \"name\": \"users.update\", \"description\": \"Mengubah data user dan role-nya\" },\n    { \"name\": \"users.delete\", \"description\": \"Menghapus user\" },\n    { \"name\": \"ads.view\", \"description\": \"Lihat daftar dan detail iklan\" },\n    { \"name\": \"ads.create\", \"description\": \"Membuat iklan baru\" },\n    { \"name\": \"ads.update\", \"description\": \"Mengubah iklan\" },\n    { \"name\": \"ads.delete\", \"description\": \"Menghapus iklan\" },\n    { \"name\": \"roles.view\", \"description\": \"Lihat daftar dan detail role\" },\n    { \"name\": \"permissions.view\", \"description\": \"Lihat daftar permission\" }\n  ]\n}\n\nResponse 401: Unauthenticated\nResponse 403: permission tidak dimiliki"
+                    }
                 }
             ]
         }

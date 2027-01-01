@@ -1,58 +1,191 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="https://img.shields.io/badge/Khusus%20API-Laravel%2013-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Khusus API">
 </p>
 
-## About Laravel
+<p align="center">
+  <a href="https://github.com/Masmas99"><img src="https://img.shields.io/badge/Dibuat%20oleh-Masmas99-181717?style=for-the-badge&logo=github&logoColor=white" alt="Dibuat oleh Masmas99"></a>
+</p>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<p align="center">
+  <img src="https://img.shields.io/badge/PHP-8.3-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP 8.3">
+  <img src="https://img.shields.io/badge/Laravel-13-FF2D20?style=flat-square&logo=laravel&logoColor=white" alt="Laravel 13">
+  <img src="https://img.shields.io/badge/MySQL-Database-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL">
+  <img src="https://img.shields.io/badge/Sanctum-Auth-FF2D20?style=flat-square&logo=laravel&logoColor=white" alt="Sanctum">
+  <img src="https://img.shields.io/badge/OpenAPI-Swagger-85EA2D?style=flat-square&logo=swagger&logoColor=black" alt="Swagger">
+  <img src="https://img.shields.io/badge/Postman-Collection-FF6C37?style=flat-square&logo=postman&logoColor=white" alt="Postman">
+</p>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+# Khusus API
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+REST API berbasis **Laravel 13** (API-only) dengan autentikasi **Sanctum**, manajemen user berbasis **RBAC**, reset password via **OTP email (Gmail SMTP)**, serta manajemen **iklan/banner** untuk mobile app. Dilengkapi dokumentasi **Swagger UI**, koleksi **Postman**, dan pengujian otomatis **PHPUnit**.
 
-## Learning Laravel
+## Fitur
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **Health Check**
+  - Halaman root `/` menampilkan status server (API Sehat / Tidak Sehat).
+  - Endpoint JSON `GET /api/health`.
+- **Autentikasi**
+  - Login email + password menggunakan Laravel Sanctum (Bearer token).
+  - Rate limit login: 5 percobaan per menit per email + IP.
+  - `GET /api/user` mengembalikan data user login beserta `role` dan daftar `permissions`.
+- **Lupa Password (OTP via Email/Gmail SMTP)**
+  - Kirim OTP 6 digit numerik ke email, berlaku 60 detik.
+  - Maksimal 3 salah percobaan; setelah itu OTP dihapus dan user diarahkan login kembali (`action: "redirect_login"`).
+  - Verifikasi OTP menghasilkan `reset_token` sekali pakai (berlaku 5 menit).
+  - Reset password wajib memakai `reset_token` yang valid.
+  - Respons generik untuk mencegah user enumeration.
+  - Rate limit terpisah untuk forgot-password, verify-otp, dan reset-password.
+- **RBAC (Role & Permission)**
+  - Role statis berbasis konfigurasi: `superadmin` dan `user`.
+  - Permission statis: `users.view`, `users.create`, `users.update`, `users.delete`, `ads.view`, `ads.create`, `ads.update`, `ads.delete`, `roles.view`, `permissions.view`.
+  - `superadmin` memiliki semua permission (`*`); `user` biasa tidak memiliki permission admin.
+  - Endpoint daftar role, detail role, dan daftar permission.
+- **Manajemen User**
+  - CRUD lengkap: list (pagination), detail, buat, ubah, hapus.
+  - Setiap aksi dilindungi permission masing-masing.
+  - User tidak dapat menghapus akunnya sendiri.
+  - Validasi email unik dan role valid (`superadmin` / `user`).
+- **Manajemen Iklan (Banner Carousel Mobile App)**
+  - CRUD iklan dengan permission `ads.*`.
+  - **Upload gambar file** (`multipart/form-data`): jpg, jpeg, png, webp, maks 2 MB.
+  - Gambar disimpan di storage publik dan dikembalikan sebagai URL lengkap siap pakai.
+  - Gambar lama otomatis dihapus saat diganti atau saat iklan dihapus.
+  - Field: `category`, `title`, `summary`, `image`, `link` (opsional), `is_active`.
+  - Tanpa jadwal mulai/berakhir dan tanpa urutan manual; urutan berdasarkan `id`.
+  - Endpoint publik `GET /api/ads/active` untuk mobile app (hanya iklan aktif).
+  - Field `date` berformat seperti carousel mobile (`"Hari ini"`, `"31 Des 2027"`).
+  - Pencarian (`search` di title/category/summary) dan filter `is_active` untuk admin.
+  - Seeder membuat 4 banner contoh otomatis di storage.
+- **Dokumentasi API**
+  - Swagger UI interaktif di `/api/documentation`.
+  - Koleksi Postman siap import di `dokumentasi/postman_collection.json`.
+- **Testing**
+  - Feature test PHPUnit untuk health, login, user management, RBAC, password reset OTP, dan manajemen iklan.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Teknologi
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- PHP 8.3
+- Laravel 13
+- Laravel Sanctum 4
+- MySQL
+- `darkaonline/l5-swagger` 12 (OpenAPI/Swagger)
+- Gmail SMTP untuk pengiriman OTP
+- PHPUnit 12, Laravel Pint, Laravel Boost
 
-## Agentic Development
+## Persyaratan
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- PHP 8.3+ dengan ekstensi `gd`, `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`
+- Composer
+- MySQL
+- Akun Gmail dengan App Password (untuk fitur OTP)
+
+## Instalasi
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Atur koneksi database dan email di `.env`:
 
-## Contributing
+```env
+APP_URL=http://localhost:8000
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=khusus_api
+DB_USERNAME=root
+DB_PASSWORD=
 
-## Code of Conduct
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your-email@gmail.com
+MAIL_PASSWORD=your-16-char-app-password
+MAIL_FROM_ADDRESS="your-email@gmail.com"
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Lalu jalankan migrasi, seeder, dan symlink storage:
 
-## Security Vulnerabilities
+```bash
+php artisan migrate --seed
+php artisan storage:link
+php artisan l5-swagger:generate
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Jalankan server:
 
-## License
+```bash
+php artisan serve
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Atau gunakan composer script:
+
+```bash
+composer run dev
+```
+
+## Akun Hasil Seeder
+
+| Role | Email | Password |
+|---|---|---|
+| `superadmin` | `test@example.com` | `password` |
+| `user` (9 akun acak) | lihat output seeder | `password` |
+
+## Endpoint API
+
+### Publik
+
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| GET | `/` | Halaman status server |
+| GET | `/api/health` | Health check JSON |
+| POST | `/api/login` | Login, dapat Bearer token |
+| POST | `/api/forgot-password` | Kirim OTP ke email |
+| POST | `/api/verify-otp` | Verifikasi OTP, dapat `reset_token` |
+| POST | `/api/reset-password` | Reset password dengan `reset_token` |
+| GET | `/api/ads/active` | Iklan aktif untuk mobile app |
+
+### Perlu Bearer Token
+
+| Method | Endpoint | Permission |
+|---|---|---|
+| GET | `/api/user` | – (user login) |
+| GET | `/api/users` | `users.view` |
+| POST | `/api/users` | `users.create` |
+| GET | `/api/users/{user}` | `users.view` |
+| PUT/PATCH | `/api/users/{user}` | `users.update` |
+| DELETE | `/api/users/{user}` | `users.delete` |
+| GET | `/api/ads` | `ads.view` |
+| POST | `/api/ads` | `ads.create` |
+| GET | `/api/ads/{ad}` | `ads.view` |
+| PUT/PATCH/POST (`_method`) | `/api/ads/{ad}` | `ads.update` |
+| DELETE | `/api/ads/{ad}` | `ads.delete` |
+| GET | `/api/roles` | `roles.view` |
+| GET | `/api/roles/{role}` | `roles.view` |
+| GET | `/api/permissions` | `permissions.view` |
+
+## Catatan Penggunaan Iklan
+
+- **Create iklan**: `POST /api/ads` dengan `multipart/form-data`, field `image` berupa file gambar.
+- **Update gambar**: `POST /api/ads/{ad}` dengan field `_method=PATCH` (atau `PUT`) dan `image` file baru. Jika tidak mengganti gambar, update JSON biasa dengan `PATCH`/`PUT` juga didukung.
+- **Mobile app**: panggil `GET /api/ads/active`. Field `image` sudah berupa URL lengkap mengikuti host request, sehingga bisa langsung dipakai sebagai source gambar. Pastikan `EXPO_PUBLIC_API_URL` di mobile app mengarah ke alamat IP server yang dapat dijangkau perangkat.
+
+## Dokumentasi API
+
+- **Swagger UI**: `http://localhost:8000/api/documentation`
+- **Postman Collection**: import file `dokumentasi/postman_collection.json`, lalu sesuaikan variable `base_url` dan jalankan request Login untuk mengisi variable `token`.
+
+## Testing
+
+```bash
+php artisan test --compact
+```
+
+Format kode:
+
+```bash
+vendor/bin/pint --dirty --format agent
+```
