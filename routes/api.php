@@ -1,0 +1,9 @@
+<?php
+
+use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\HealthController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/health', [HealthController::class, 'api'])->name('api.health');
+
+Route::get('/user', UserController::class)->middleware('auth:sanctum');
