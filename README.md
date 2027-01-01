@@ -13,6 +13,8 @@
   <img src="https://img.shields.io/badge/Sanctum-Auth-FF2D20?style=flat-square&logo=laravel&logoColor=white" alt="Sanctum">
   <img src="https://img.shields.io/badge/OpenAPI-Swagger-85EA2D?style=flat-square&logo=swagger&logoColor=black" alt="Swagger">
   <img src="https://img.shields.io/badge/Postman-Collection-FF6C37?style=flat-square&logo=postman&logoColor=white" alt="Postman">
+  <a href="https://github.com/Masmas99/mobile-app-template"><img src="https://img.shields.io/badge/Frontend-Mobile%20App%20Template-000000?style=flat-square&logo=expo&logoColor=white" alt="Frontend Mobile App Template"></a>
+  <img src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square&logo=opensourceinitiative&logoColor=white" alt="MIT License">
 </p>
 
 # Khusus API
@@ -172,6 +174,7 @@ composer run dev
 - **Create iklan**: `POST /api/ads` dengan `multipart/form-data`, field `image` berupa file gambar.
 - **Update gambar**: `POST /api/ads/{ad}` dengan field `_method=PATCH` (atau `PUT`) dan `image` file baru. Jika tidak mengganti gambar, update JSON biasa dengan `PATCH`/`PUT` juga didukung.
 - **Mobile app**: panggil `GET /api/ads/active`. Field `image` sudah berupa URL lengkap mengikuti host request, sehingga bisa langsung dipakai sebagai source gambar. Pastikan `EXPO_PUBLIC_API_URL` di mobile app mengarah ke alamat IP server yang dapat dijangkau perangkat.
+- **Repo frontend**: [Masmas99/mobile-app-template](https://github.com/Masmas99/mobile-app-template).
 
 ## Dokumentasi API
 
@@ -189,3 +192,7 @@ Format kode:
 ```bash
 vendor/bin/pint --dirty --format agent
 ```
+
+## Lisensi
+
+Proyek ini dilisensikan di bawah [MIT License](LICENSE) — © 2027 Masmas99.
